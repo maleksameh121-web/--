@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اختبار النحو التفاعلي</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e8f5e9 0%, #b3e5fc 100%);
+      min-height: 100%;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .floating-emoji {
+      position: fixed;
+      font-size: 2rem;
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 1;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      25% {
+        transform: translate(30px, -30px) rotate(90deg);
+      }
+      50% {
+        transform: translate(-20px, -60px) rotate(180deg);
+      }
+      75% {
+        transform: translate(-40px, -30px) rotate(270deg);
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #4caf50 0%, #2196f3 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 20px;
+      text-align: center;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .header h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .header p {
+      margin: 0.3rem 0;
+      font-size: 1.1rem;
+      opacity: 0.95;
+    }
+
+    .progress-container {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .plant-growth {
+      text-align: center;
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      min-height: 5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 30px;
+      background: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4caf50 0%, #8bc34a 100%);
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .score-display {
+      text-align: center;
+      font-size: 1.2rem;
+      color: #2e7d32;
+      font-weight: bold;
+    }
+
+    .start-screen, .question-screen, .result-screen {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #2e7d32;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #4caf50;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-family: inherit;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #2196f3;
+      box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+      color: white;
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      background: #bdbdbd;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .question-number {
+      background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .difficulty-badge {
+      padding: 0.5rem 1.5rem;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: white;
+    }
+
+    .difficulty-easy {
+      background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+    }
+
+    .difficulty-medium {
+      background: linear-gradient(135deg, #ff9800 0%, #ffa726 100%);
+    }
+
+    .difficulty-hard {
+      background: linear-gradient(135deg, #f44336 0%, #ef5350 100%);
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      color: #1b5e20;
+      margin-bottom: 2rem;
+      line-height: 1.8;
+      font-weight: bold;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .option {
+      background: #f5f5f5;
+      border: 3px solid #e0e0e0;
+      padding: 1.2rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1.1rem;
+      text-align: right;
+    }
+
+    .option:hover {
+      background: #e8f5e9;
+      border-color: #4caf50;
+      transform: translateX(-5px);
+    }
+
+    .option.selected {
+      background: #c8e6c9;
+      border-color: #4caf50;
+    }
+
+    .option.correct {
+      background: #c8e6c9;
+      border-color: #4caf50;
+      animation: correct-pulse 0.6s ease;
+    }
+
+    .option.incorrect {
+      background: #ffcdd2;
+      border-color: #f44336;
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes correct-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .feedback {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      text-align: center;
+      font-weight: bold;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .feedback.correct {
+      background: #c8e6c9;
+      color: #1b5e20;
+    }
+
+    .feedback.incorrect {
+      background: #ffcdd2;
+      color: #b71c1c;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-content {
+      text-align: center;
+    }
+
+    .celebration {
+      font-size: 5rem;
+      margin-bottom: 1rem;
+      animation: celebrate 1s ease infinite;
+    }
+
+    @keyframes celebrate {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    .final-score {
+      font-size: 2.5rem;
+      color: #2e7d32;
+      font-weight: bold;
+      margin: 1rem 0;
+    }
+
+    .result-message {
+      font-size: 1.5rem;
+      color: #1976d2;
+      margin-bottom: 2rem;
+    }
+
+    .floating-leaves {
+      position: fixed;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 1000;
+      animation: fall 3s ease-in-out;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100%) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #2e7d32;
+      font-size: 1.2rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .header p {
+        font-size: 0.95rem;
+      }
+
+      .question-text {
+        font-size: 1.1rem;
+      }
+
+      .plant-growth {
+        font-size: 3rem;
+        min-height: 4rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <script>
+    // Background floating emojis
+    for (let i = 0; i < 15; i++) {
+      const emoji = document.createElement('div');
+      emoji.className = 'floating-emoji';
+      emoji.textContent = i % 2 === 0 ? '🔬' : '🦠';
+      emoji.style.left = Math.random() * 100 + '%';
+      emoji.style.top = Math.random() * 100 + '%';
+      emoji.style.animationDelay = Math.random() * 20 + 's';
+      emoji.style.animationDuration = (15 + Math.random() * 10) + 's';
+      document.body.appendChild(emoji);
+    }
+  </script>
+  <div class="container">
+   <div class="header">
+    <h1 id="test-title">اختبار النحو - الترم الأول</h1>
+    <p id="teacher-name">أ/ ضياء الدين</p>
+    <p id="term-info">الترم الأول - أول عشر دروس</p>
+    <p>🎯 50 سؤالاً في النحو للصف الأول الثانوي</p>
+   </div>
+   <div id="progress-container" class="progress-container hidden">
+    <div class="plant-growth" id="plant-display">
+     🌱
+    </div>
+    <div class="progress-bar">
+     <div class="progress-fill" id="progress-fill" style="width: 0%">
+      0%
+     </div>
+    </div>
+    <div class="score-display" id="score-display">
+     الإجابات الصحيحة: 0 من 50
+    </div>
+   </div>
+   <div id="start-screen" class="start-screen">
+    <div class="input-group"><label for="student-name">أدخل اسمك للبدء:</label> <input type="text" id="student-name" placeholder="اكتب اسمك هنا...">
+    </div><button class="btn" id="start-btn">ابدأ الاختبار 🚀</button>
+   </div>
+   <div id="question-screen" class="question-screen hidden">
+    <div class="question-header"><span class="question-number" id="question-number">السؤال 1 من 50</span> <span class="difficulty-badge" id="difficulty-badge">سهل</span>
+    </div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div><button class="btn hidden" id="next-btn">السؤال التالي ⬅️</button>
+   </div>
+   <div id="result-screen" class="result-screen hidden">
+    <div class="result-content">
+     <div class="celebration" id="celebration-emoji">
+      🌳
+     </div>
+     <div class="final-score" id="final-score"></div>
+     <div class="result-message" id="result-message"></div><button class="btn" id="restart-btn">ابدأ اختباراً جديداً 🔄</button>
+    </div>
+   </div>
+   <div id="loading" class="loading hidden">
+    جارٍ تحميل الاختبار...
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      test_title: "اختبار النحو - الترم الأول",
+      teacher_name: "أ/ ضياء الدين",
+      term_info: "الترم الأول - أول عشر دروس",
+      background_color: "#e8f5e9",
+      primary_color: "#4caf50",
+      secondary_color: "#2196f3",
+      text_color: "#1b5e20",
+      surface_color: "#ffffff"
+    };
+
+    const questions = [
+      // أسئلة سهلة (1-20)
+      { q: "الجملة الاسمية تبدأ بـ:", options: ["اسم", "فعل", "حرف", "ضمير"], correct: 0, difficulty: "easy" },
+      { q: "المبتدأ في الجملة 'الطالبُ مجتهدٌ' هو:", options: ["الطالبُ", "مجتهدٌ", "الطالب والمجتهد", "لا يوجد"], correct: 0, difficulty: "easy" },
+      { q: "علامة رفع المبتدأ والخبر:", options: ["الضمة", "الفتحة", "الكسرة", "السكون"], correct: 0, difficulty: "easy" },
+      { q: "الفعل الماضي يدل على:", options: ["حدث في الزمن الماضي", "حدث في الحاضر", "حدث في المستقبل", "لا يدل على زمن"], correct: 0, difficulty: "easy" },
+      { q: "الفاعل في الجملة 'كتبَ الطالبُ الدرسَ' هو:", options: ["الطالبُ", "كتبَ", "الدرسَ", "كتب الطالب"], correct: 0, difficulty: "easy" },
+      { q: "المفعول به في الجملة 'قرأَ أحمدُ الكتابَ' هو:", options: ["الكتابَ", "أحمدُ", "قرأَ", "لا يوجد"], correct: 0, difficulty: "easy" },
+      { q: "علامة نصب المفعول به:", options: ["الفتحة", "الضمة", "الكسرة", "السكون"], correct: 0, difficulty: "easy" },
+      { q: "الجملة الفعلية تبدأ بـ:", options: ["فعل", "اسم", "حرف", "ضمير"], correct: 0, difficulty: "easy" },
+      { q: "الفعل المضارع يبدأ بأحد الأحرف:", options: ["نأتي", "أبجد", "حطي", "سعد"], correct: 0, difficulty: "easy" },
+      { q: "'إنَّ' من الحروف:", options: ["الناسخة", "الجر", "العطف", "الاستفهام"], correct: 0, difficulty: "easy" },
+      { q: "علامة جر الاسم المجرور:", options: ["الكسرة", "الفتحة", "الضمة", "السكون"], correct: 0, difficulty: "easy" },
+      { q: "حروف الجر تدخل على:", options: ["الأسماء فقط", "الأفعال فقط", "الحروف فقط", "كل ما سبق"], correct: 0, difficulty: "easy" },
+      { q: "الفعل الأمر يدل على:", options: ["طلب", "حدث ماضي", "حدث مستقبل", "استفهام"], correct: 0, difficulty: "easy" },
+      { q: "خبر 'إنَّ' يكون:", options: ["منصوباً", "مرفوعاً", "مجروراً", "مبنياً"], correct: 0, difficulty: "easy" },
+      { q: "اسم 'كان' يكون:", options: ["مرفوعاً", "منصوباً", "مجروراً", "مبنياً"], correct: 0, difficulty: "easy" },
+      { q: "'لن' تنصب الفعل المضارع بـ:", options: ["الفتحة", "الضمة", "الكسرة", "السكون"], correct: 0, difficulty: "easy" },
+      { q: "الضمير 'هو' ضمير:", options: ["منفصل", "متصل", "مستتر", "ظاهر"], correct: 0, difficulty: "easy" },
+      { q: "الجملة الاسمية تتكون من:", options: ["مبتدأ وخبر", "فعل وفاعل", "حرف واسم", "فعل ومفعول"], correct: 0, difficulty: "easy" },
+      { q: "علامة رفع الفاعل:", options: ["الضمة", "الفتحة", "الكسرة", "السكون"], correct: 0, difficulty: "easy" },
+      { q: "الفعل في الجملة 'يدرسُ الطالبُ' هو:", options: ["مضارع", "ماضٍ", "أمر", "ناقص"], correct: 0, difficulty: "easy" },
+
+      // أسئلة متوسطة (21-40)
+      { q: "'كان' تدخل على الجملة الاسمية فـ:", options: ["ترفع المبتدأ وتنصب الخبر", "تنصب المبتدأ وترفع الخبر", "ترفعهما معاً", "تنصبهما معاً"], correct: 0, difficulty: "medium" },
+      { q: "اسم 'إنَّ' في الجملة 'إنَّ الطالبَ مجتهدٌ' هو:", options: ["الطالبَ", "مجتهدٌ", "إنَّ", "لا يوجد"], correct: 0, difficulty: "medium" },
+      { q: "الحال في الجملة 'جاء الطالبُ مسروراً' هو:", options: ["مسروراً", "الطالبُ", "جاء", "لا يوجد"], correct: 0, difficulty: "medium" },
+      { q: "التمييز في الجملة 'اشتريتُ عشرين كتاباً' هو:", options: ["كتاباً", "عشرين", "اشتريت", "لا يوجد"], correct: 0, difficulty: "medium" },
+      { q: "علامة نصب الفعل المضارع بعد 'أن':", options: ["الفتحة", "الضمة", "السكون", "حذف النون"], correct: 0, difficulty: "medium" },
+      { q: "الأفعال الخمسة هي كل فعل مضارع اتصل بـ:", options: ["ألف الاثنين أو واو الجماعة أو ياء المخاطبة", "تاء الفاعل", "نون النسوة", "هاء الضمير"], correct: 0, difficulty: "medium" },
+      { q: "المضاف إليه يكون دائماً:", options: ["مجروراً", "منصوباً", "مرفوعاً", "مبنياً"], correct: 0, difficulty: "medium" },
+      { q: "النعت يتبع المنعوت في:", options: ["الإعراب والتعريف والتذكير والعدد", "الإعراب فقط", "التعريف فقط", "العدد فقط"], correct: 0, difficulty: "medium" },
+      { q: "البدل يتبع المبدل منه في:", options: ["الإعراب فقط", "الإعراب والتعريف", "التذكير فقط", "العدد فقط"], correct: 0, difficulty: "medium" },
+      { q: "الفعل المضارع المجزوم بـ'لم' علامة جزمه:", options: ["السكون أو حذف النون", "الفتحة", "الضمة", "الكسرة"], correct: 0, difficulty: "medium" },
+      { q: "خبر 'كان' في الجملة 'كان الجوُّ جميلاً' هو:", options: ["جميلاً", "الجوُّ", "كان", "لا يوجد"], correct: 0, difficulty: "medium" },
+      { q: "المستثنى بـ'إلا' بعد كلام تام مثبت يكون:", options: ["منصوباً", "مرفوعاً", "مجروراً", "مبنياً"], correct: 0, difficulty: "medium" },
+      { q: "اسم الفاعل من الفعل 'كتب' هو:", options: ["كاتِب", "مكتوب", "كتابة", "مكتِب"], correct: 0, difficulty: "medium" },
+      { q: "اسم المفعول من الفعل 'فهم' هو:", options: ["مفهوم", "فاهم", "فهْم", "تفهيم"], correct: 0, difficulty: "medium" },
+      { q: "المفعول لأجله في الجملة 'درستُ طلباً للنجاح' هو:", options: ["طلباً", "للنجاح", "درستُ", "النجاح"], correct: 0, difficulty: "medium" },
+      { q: "المفعول المطلق في الجملة 'ضربتُ ضرباً' هو:", options: ["ضرباً", "ضربتُ", "الفعل والمفعول معاً", "لا يوجد"], correct: 0, difficulty: "medium" },
+      { q: "المفعول فيه (الظرف) في 'سافرتُ صباحاً' هو:", options: ["صباحاً", "سافرتُ", "الفعل والظرف معاً", "لا يوجد"], correct: 0, difficulty: "medium" },
+      { q: "المفعول معه في 'سرتُ والنيلَ' هو:", options: ["النيلَ", "سرتُ", "الواو", "لا يوجد"], correct: 0, difficulty: "medium" },
+      { q: "الممنوع من الصرف يُجر بـ:", options: ["الفتحة", "الكسرة", "الضمة", "السكون"], correct: 0, difficulty: "medium" },
+      { q: "الفعل المبني للمجهول من 'كتب' هو:", options: ["كُتِب", "كَتَب", "كاتِب", "مكتوب"], correct: 0, difficulty: "medium" },
+
+      // أسئلة صعبة (41-50)
+      { q: "نائب الفاعل في الجملة 'كُتِبَ الدرسُ' حكمه الإعرابي:", options: ["مرفوع وجوباً", "منصوب", "مجرور", "مبني"], correct: 0, difficulty: "hard" },
+      { q: "في جملة 'ما أجملَ السماءَ!' نوع الأسلوب:", options: ["تعجب", "استفهام", "نهي", "أمر"], correct: 0, difficulty: "hard" },
+      { q: "إعراب 'أحدَ عشرَ' في 'قرأتُ أحدَ عشرَ كتاباً':", options: ["مفعول به منصوب بالفتحة في جزأيه", "فاعل مرفوع", "مضاف إليه", "بدل"], correct: 0, difficulty: "hard" },
+      { q: "التوكيد اللفظي يكون بـ:", options: ["تكرار اللفظ", "ألفاظ معينة", "التابع", "المؤكَّد"], correct: 0, difficulty: "hard" },
+      { q: "التوكيد المعنوي يكون بألفاظ مثل:", options: ["نفس وعين وكلا وكلتا", "هذا وذاك", "من وما", "إنَّ وأنَّ"], correct: 0, difficulty: "hard" },
+      { q: "إعراب 'غير' في الاستثناء يكون:", options: ["حسب موقعها من الإعراب", "منصوباً دائماً", "مجروراً دائماً", "مبنياً"], correct: 0, difficulty: "hard" },
+      { q: "المصدر الميمي من الفعل 'دخل' هو:", options: ["مدخل", "داخل", "دخول", "إدخال"], correct: 0, difficulty: "hard" },
+      { q: "اسم الزمان من الفعل 'لعب' هو:", options: ["ملعب", "لاعب", "لعبة", "لعب"], correct: 0, difficulty: "hard" },
+      { q: "اسم المكان من الفعل 'جلس' هو:", options: ["مجلس", "جالس", "جلوس", "إجلاس"], correct: 0, difficulty: "hard" },
+      { q: "إعراب 'لا' في 'لا طالبَ في الفصل':", options: ["حرف نفي للجنس يعمل عمل إنَّ", "حرف نفي", "حرف جر", "حرف نصب"], correct: 0, difficulty: "hard" }
+    ];
+
+    let currentQuestion = 0;
+    let correctAnswers = 0;
+    let studentName = '';
+    let selectedOption = null;
+    let isAnswered = false;
+
+    const startScreen = document.getElementById('start-screen');
+    const questionScreen = document.getElementById('question-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const progressContainer = document.getElementById('progress-container');
+    const studentNameInput = document.getElementById('student-name');
+    const startBtn = document.getElementById('start-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const restartBtn = document.getElementById('restart-btn');
+
+    const dataHandler = {
+      onDataChanged(data) {
+        // UI updates would happen here if we were displaying saved sessions
+      }
+    };
+
+    async function init() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error("Failed to initialize data SDK");
+        }
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig: defaultConfig,
+          onConfigChange: async (config) => {
+            document.getElementById('test-title').textContent = config.test_title || defaultConfig.test_title;
+            document.getElementById('teacher-name').textContent = config.teacher_name || defaultConfig.teacher_name;
+            document.getElementById('term-info').textContent = config.term_info || defaultConfig.term_info;
+            
+            const bgGradient = config.background_color || defaultConfig.background_color;
+            document.body.style.background = `linear-gradient(135deg, ${bgGradient} 0%, ${config.secondary_color || defaultConfig.secondary_color}33 100%)`;
+            
+            const header = document.querySelector('.header');
+            header.style.background = `linear-gradient(135deg, ${config.primary_color || defaultConfig.primary_color} 0%, ${config.secondary_color || defaultConfig.secondary_color} 100%)`;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  config.primary_color = value;
+                  window.elementSdk.setConfig({ primary_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_color || defaultConfig.secondary_color,
+                set: (value) => {
+                  config.secondary_color = value;
+                  window.elementSdk.setConfig({ secondary_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  config.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["test_title", config.test_title || defaultConfig.test_title],
+            ["teacher_name", config.teacher_name || defaultConfig.teacher_name],
+            ["term_info", config.term_info || defaultConfig.term_info]
+          ])
+        });
+      }
+    }
+
+    startBtn.addEventListener('click', () => {
+      const name = studentNameInput.value.trim();
+      if (!name) {
+        studentNameInput.style.borderColor = '#f44336';
+        return;
+      }
+      studentName = name;
+      startScreen.classList.add('hidden');
+      progressContainer.classList.remove('hidden');
+      questionScreen.classList.remove('hidden');
+      displayQuestion();
+    });
+
+    function displayQuestion() {
+      if (currentQuestion >= questions.length) {
+        showResults();
+        return;
+      }
+
+      isAnswered = false;
+      selectedOption = null;
+      nextBtn.classList.add('hidden');
+      
+      const question = questions[currentQuestion];
+      document.getElementById('question-number').textContent = `السؤال ${currentQuestion + 1} من ${questions.length}`;
+      document.getElementById('question-text').textContent = question.q;
+      
+      const difficultyBadge = document.getElementById('difficulty-badge');
+      difficultyBadge.className = 'difficulty-badge';
+      
+      if (question.difficulty === 'easy') {
+        difficultyBadge.textContent = 'سهل 🟢';
+        difficultyBadge.classList.add('difficulty-easy');
+      } else if (question.difficulty === 'medium') {
+        difficultyBadge.textContent = 'متوسط 🟡';
+        difficultyBadge.classList.add('difficulty-medium');
+      } else {
+        difficultyBadge.textContent = 'صعب 🔴';
+        difficultyBadge.classList.add('difficulty-hard');
+      }
+
+      const optionsContainer = document.getElementById('options');
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const optionDiv = document.createElement('div');
+        optionDiv.className = 'option';
+        optionDiv.textContent = option;
+        optionDiv.addEventListener('click', () => selectOption(index, optionDiv));
+        optionsContainer.appendChild(optionDiv);
+      });
+
+      const feedback = document.getElementById('feedback');
+      feedback.classList.remove('show', 'correct', 'incorrect');
+      
+      updateProgress();
+    }
+
+    function selectOption(index, element) {
+      if (isAnswered) return;
+
+      const allOptions = document.querySelectorAll('.option');
+      allOptions.forEach(opt => opt.classList.remove('selected'));
+      element.classList.add('selected');
+      selectedOption = index;
+
+      checkAnswer();
+    }
+
+    function checkAnswer() {
+      if (selectedOption === null || isAnswered) return;
+
+      isAnswered = true;
+      const question = questions[currentQuestion];
+      const allOptions = document.querySelectorAll('.option');
+      const feedback = document.getElementById('feedback');
+
+      if (selectedOption === question.correct) {
+        correctAnswers++;
+        allOptions[selectedOption].classList.add('correct');
+        feedback.textContent = '✅ إجابة صحيحة! أحسنت!';
+        feedback.classList.add('show', 'correct');
+      } else {
+        allOptions[selectedOption].classList.add('incorrect');
+        allOptions[question.correct].classList.add('correct');
+        feedback.textContent = `❌ إجابة خاطئة. الإجابة الصحيحة: ${question.options[question.correct]}`;
+        feedback.classList.add('show', 'incorrect');
+      }
+
+      updateProgress();
+      nextBtn.classList.remove('hidden');
+    }
+
+    nextBtn.addEventListener('click', () => {
+      currentQuestion++;
+      displayQuestion();
+    });
+
+    function updateProgress() {
+      const percentage = ((currentQuestion + (isAnswered ? 1 : 0)) / questions.length) * 100;
+      const progressFill = document.getElementById('progress-fill');
+      progressFill.style.width = percentage + '%';
+      progressFill.textContent = Math.round(percentage) + '%';
+
+      const scoreDisplay = document.getElementById('score-display');
+      scoreDisplay.textContent = `الإجابات الصحيحة: ${correctAnswers} من ${questions.length}`;
+
+      const plantDisplay = document.getElementById('plant-display');
+      if (correctAnswers < 17) {
+        plantDisplay.textContent = '🌱';
+      } else if (correctAnswers < 34) {
+        plantDisplay.textContent = '🌿';
+      } else {
+        plantDisplay.textContent = '🌳';
+      }
+    }
+
+    async function showResults() {
+      questionScreen.classList.add('hidden');
+      progressContainer.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      createFloatingLeaves();
+
+      const percentage = (correctAnswers / questions.length) * 100;
+      const celebrationEmoji = document.getElementById('celebration-emoji');
+      const finalScore = document.getElementById('final-score');
+      const resultMessage = document.getElementById('result-message');
+
+      if (percentage >= 90) {
+        celebrationEmoji.textContent = '🌳🏆';
+        resultMessage.textContent = 'ممتاز! أداء رائع جداً!';
+      } else if (percentage >= 75) {
+        celebrationEmoji.textContent = '🌿✨';
+        resultMessage.textContent = 'جيد جداً! استمر في التقدم!';
+      } else if (percentage >= 60) {
+        celebrationEmoji.textContent = '🌱💪';
+        resultMessage.textContent = 'جيد! يمكنك تحسين أدائك!';
+      } else {
+        celebrationEmoji.textContent = '📚';
+        resultMessage.textContent = 'حاول مرة أخرى وراجع دروسك!';
+      }
+
+      finalScore.textContent = `${correctAnswers} من ${questions.length} (${percentage.toFixed(1)}%)`;
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create({
+          student_name: studentName,
+          current_question: currentQuestion,
+          correct_answers: correctAnswers,
+          answers: JSON.stringify(Array(questions.length).fill(null)),
+          completed: true,
+          timestamp: new Date().toISOString()
+        });
+
+        if (!result.isOk) {
+          console.error("Failed to save results");
+        }
+      }
+    }
+
+    function createFloatingLeaves() {
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          const leaf = document.createElement('div');
+          leaf.className = 'floating-leaves';
+          leaf.textContent = '🍃';
+          leaf.style.left = Math.random() * 100 + '%';
+          leaf.style.animationDuration = (2 + Math.random() * 2) + 's';
+          document.body.appendChild(leaf);
+          
+          setTimeout(() => leaf.remove(), 3000);
+        }, i * 150);
+      }
+    }
+
+    restartBtn.addEventListener('click', () => {
+      currentQuestion = 0;
+      correctAnswers = 0;
+      selectedOption = null;
+      isAnswered = false;
+      
+      resultScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      studentNameInput.value = '';
+    });
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a466062e04388ed',t:'MTc2NDEyODU1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
